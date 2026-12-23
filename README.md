@@ -4,10 +4,17 @@
 
 BriefReady is an AI-powered requirements analysis platform that transforms unstructured client requests into structured, evidence-backed and editable project briefs.
 
+**Live Application:** [Open BriefReady](https://o-n-lime.vercel.app/)
+
+**Backend API:** [Render Backend](https://o-n.onrender.com)
+
+**API Documentation:** [Explore API Docs](https://o-n.onrender.com/docs)
+
 ![React and Vite](https://img.shields.io/badge/Frontend-React%20%2B%20Vite-blue)
 ![FastAPI](https://img.shields.io/badge/Backend-FastAPI-green)
 ![Python](https://img.shields.io/badge/Language-Python-yellow)
 ![Google Gemini](https://img.shields.io/badge/AI-Google%20Gemini-blue)
+![Deployment](https://img.shields.io/badge/Deployment-Vercel%20%2B%20Render-black)
 
 ---
 
@@ -22,19 +29,52 @@ The platform focuses on:
 - Identifying confirmed and unclear requirements.
 - Detecting missing information and ambiguities.
 - Finding contradictions and potential project risks.
-- Generating client clarification questions.
+- Generating relevant client clarification questions.
 - Organizing deliverables and acceptance criteria.
-- Producing an editable project brief.
+- Producing an editable, structured project brief.
 
-> **Core principle:** AI should clarify client requirements, not silently invent them.
+**Core principle:** AI should clarify client requirements, not silently invent them.
 
-## 2. System Architecture
+## 2. Try the Live Application
+
+The application is deployed and accessible through the following links:
+
+| Component | Platform | Link |
+|---|---|---|
+| Frontend | Vercel | [Open Application](https://o-n-lime.vercel.app/) |
+| Backend | Render | [Backend API](https://o-n.onrender.com) |
+| API Documentation | Render | [Swagger UI](https://o-n.onrender.com/docs) |
+
+### How to Evaluate BriefReady
+
+No local installation or API key configuration is required to try the deployed application.
+
+1. Open the [BriefReady application](https://o-n-lime.vercel.app/).
+2. Enter a client project request in the input section, or try one of the available example requests.
+3. Submit the request for analysis.
+4. Review the generated analysis, including confirmed requirements, unclear information, missing details and potential risks.
+5. Explore the clarification questions generated for the client.
+6. Review and edit the generated project brief.
+
+**Suggested test input:**
+
+> Build an online bookstore where users can browse books, create accounts, purchase books and track their orders. The website should support online payments and an admin dashboard for managing inventory. It should be mobile-friendly and launch as soon as possible.
+
+Try modifying the request with incomplete information or contradictory instructions to explore how BriefReady identifies ambiguity and potential risks.
+
+**Note:** Render's free-tier services may take some time to wake up after a period of inactivity. If the first request takes longer than expected, allow the backend to start and retry.
+
+---
+
+## 3. System Architecture
 
 BriefReady consists of three main layers:
 
 - **Frontend:** React application for submitting requests and reviewing generated briefs.
 - **Backend:** FastAPI service for request validation, API handling and orchestration.
 - **AI Engine:** Python-based processing pipeline combining Gemini extraction with deterministic analysis.
+
+### Architecture Flow
 
 ```mermaid
 flowchart TD
@@ -50,17 +90,31 @@ flowchart TD
     J --> B
 ```
 
-## 3. AI Processing Pipeline
+### Deployment Architecture
+
+```mermaid
+flowchart LR
+    A["User / Browser"] --> B["Vercel"]
+    B -->|"API Requests"| C["Render"]
+    C --> D["AI Engine"]
+    D <--> E["Google Gemini API"]
+    C -->|"Analysis Response"| B
+    B --> A
+```
+
+---
+
+## 4. AI Processing Pipeline
 
 The AI engine combines LLM-based extraction with deterministic Python processing.
 
 | Stage | Responsibility |
 |---|---|
-| Requirement Extraction | Extract structured information from client requests using Gemini |
-| Evidence Verification | Check extracted evidence against the original request |
-| Deterministic Analysis | Detect vague wording and missing clarification questions |
-| Risk Analysis | Identify contradictions, merge related questions and prioritize findings |
-| Brief Generation | Generate the structured brief using verified information |
+| Requirement Extraction | Extract structured information from client requests using Gemini. |
+| Evidence Verification | Check extracted evidence against the original request. |
+| Deterministic Analysis | Detect vague wording and missing clarification questions. |
+| Risk Analysis | Identify contradictions, merge related questions and prioritize findings. |
+| Brief Generation | Generate the structured brief using verified information. |
 
 ### Evidence Verification
 
@@ -75,7 +129,7 @@ The engine supports:
 
 Unsupported requirements are not silently treated as confirmed facts.
 
-**Note:** Evidence verification checks whether quoted text exists in the original request. It does not guarantee that the interpretation of that text is correct. Human review remains important.
+**Important:** Evidence verification checks whether quoted text exists in the original request. It does not guarantee that the interpretation of that text is correct. Human review remains important.
 
 ### Deterministic Analysis
 
@@ -88,26 +142,28 @@ Python-based processing additionally handles:
 - Acceptance-criteria coverage warnings.
 - Contradiction and risk prioritization.
 
-## 4. Implemented Features
+---
 
-The current implementation includes:
+## 5. Implemented Features
 
-| Component | Implemented Functionality |
+| Component | Functionality |
 |---|---|
-| Request Input | Submit project requests through the frontend |
-| File Input | Upload supported `.txt` and `.md` files |
-| AI Integration | Gemini-based requirement extraction |
-| Validation | Schema and evidence verification |
-| Requirement Analysis | Identify vague and incomplete requirements |
-| Risk Analysis | Handle contradictions and potential conflicts |
-| Clarification Questions | Generate and prioritize missing-information questions |
-| Brief Generation | Assemble structured briefs from verified content |
-| Backend API | FastAPI analysis endpoint |
-| Testing | AI engine test suite |
+| Request Input | Submit project requests through the frontend. |
+| File Input | Upload supported `.txt` and `.md` files. |
+| AI Integration | Gemini-based requirement extraction. |
+| Validation | Schema and evidence verification. |
+| Requirement Analysis | Identify vague and incomplete requirements. |
+| Risk Analysis | Identify contradictions and potential conflicts. |
+| Clarification Questions | Generate and prioritize missing-information questions. |
+| Brief Generation | Assemble structured briefs from verified content. |
+| Backend API | FastAPI analysis endpoint. |
+| Review Workspace | Review and edit generated project information. |
+| Example Requests | Explore the application using predefined examples. |
+| Testing | AI engine tests and evaluation suite. |
 
-The frontend also provides example requests and an analysis review workspace.
+---
 
-## 5. Technology Stack
+## 6. Technology Stack
 
 | Layer | Technology |
 |---|---|
@@ -120,8 +176,12 @@ The frontend also provides example requests and an analysis review workspace.
 | API Server | Uvicorn |
 | Testing | Pytest |
 | Version Control | Git, GitHub |
+| Frontend Deployment | Vercel |
+| Backend Deployment | Render |
 
-## 6. Project Structure
+---
+
+## 7. Project Structure
 
 ```text
 O-n-/
@@ -154,7 +214,9 @@ O-n-/
 └── README.md
 ```
 
-## 7. API Reference
+---
+
+## 8. API Reference
 
 ### Analyze Project Request
 
@@ -170,7 +232,7 @@ O-n-/
 
 The FastAPI backend validates the request and passes it to the AI engine for processing.
 
-**Available endpoints:**
+### Available Endpoints
 
 | Method | Endpoint | Purpose |
 |---|---|---|
@@ -178,7 +240,15 @@ The FastAPI backend validates the request and passes it to the AI engine for pro
 | GET | `/health` | Health check |
 | POST | `/api/v1/briefs/analyze` | Analyze a project request |
 
-## 8. Getting Started
+For interactive API testing, visit:
+
+`YOUR_RENDER_BACKEND_URL/docs`
+
+---
+
+## 9. Running Locally (Optional)
+
+The live application can be evaluated without local setup. Developers who want to explore or modify the source code can run the project locally.
 
 ### Prerequisites
 
@@ -208,17 +278,19 @@ Keep your API key private and never commit the `.env` file.
 
 ### Step 3: Install backend dependencies
 
+Create a virtual environment:
+
 ```bash
 python -m venv backend/venv
 ```
 
-Activate on Windows PowerShell:
+Activate it on Windows PowerShell:
 
 ```powershell
 .\backend\venv\Scripts\Activate.ps1
 ```
 
-Install both dependency sets:
+Install dependencies:
 
 ```bash
 pip install -r backend/requirements.txt
@@ -265,45 +337,61 @@ Open:
 
 `http://localhost:5173`
 
-## 9. Testing
+---
 
-Run the AI engine test suite:
+## 10. Testing and Evaluation
+
+BriefReady includes a test suite and an evaluation framework designed to assess the reliability of its AI processing pipeline.
+
+The evaluation covers different types of client requests, including:
+
+- Very vague requests.
+- Highly detailed requests.
+- Requests with missing deadlines.
+- Incomplete requirements.
+- Ambiguous instructions.
+- Contradictory information.
+
+Run the evaluation suite:
 
 ```bash
 cd ai_engine
-python -m pytest tests -v
+python -m evaluation.run_eval --delay 6
 ```
 
-**Previously verified result: 99 tests passed.**
+The evaluation suite was successfully executed with **96 passing checks** in the development environment.
 
-The test suite covers the AI engine's processing and validation functionality.
+The tests focus on requirement extraction, validation, evidence integrity, ambiguity handling and analysis reliability.
 
-## 10. Roadmap
-
-The planned development focuses on completing and improving the core BriefReady workflow.
-
-- **Frontend Completion:** Landing page, request input section and analysis dashboard.
-- **AI Integration:** LLM integration and structured requirement extraction.
-- **Requirement Classification:** Classify requirements as Confirmed, Unclear or Missing, with supporting evidence.
-- **Brief Generation:** Generate editable project briefs and deliverables checklists.
-- **Client Clarification:** Generate prioritized clarification questions with copy functionality.
-- **Reliability & Validation:** Test vague, incomplete, contradictory and well-defined requests while preventing unsupported assumptions.
-- **Deployment & Documentation:** Deploy the application, publish the repository and complete project documentation.
-
-These are roadmap goals; they should not be interpreted as all being completed.
+---
 
 ## 11. Current Limitations
 
 - Project analysis is currently held in browser memory and is not persisted across refreshes or sessions.
 - User authentication and persistent project history are not implemented.
-- The backend currently has local-development CORS origins configured.
-- Public deployment and production configuration remain to be completed.
-- Evidence matching does not guarantee semantic correctness, so human review is necessary.
+- Evidence matching does not guarantee semantic correctness, so human review remains necessary.
+- AI-generated analysis depends on the availability and response of the configured Gemini API.
+- Backend availability on the free hosting tier may involve a startup delay after inactivity.
 
 ---
 
-### BriefReady
+## 12. Future Improvements
+
+Potential areas of further development include:
+
+- Persistent project storage and user authentication.
+- Project history and comparison between different brief versions.
+- Improved semantic verification of extracted requirements.
+- More advanced dependency and feasibility analysis.
+- Collaborative review between clients and development teams.
+- Exporting project briefs into PDF and other formats.
+
+---
+
+## BriefReady
 
 **From unclear requirements to clear, structured and actionable project briefs.**
 
 Built with React, FastAPI, Python and Google Gemini.
+
+Frontend deployed on Vercel | Backend deployed on Render.
