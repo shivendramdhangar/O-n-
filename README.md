@@ -1,397 +1,671 @@
+::: {align="center"}
 # BriefReady
 
-### From Unclear Client Requests to Structured Project Briefs
+### From client requests to clear, reviewable project briefs.
 
-BriefReady is an AI-powered requirements analysis platform that transforms unstructured client requests into structured, evidence-backed and editable project briefs.
+**Turn informal client messages into evidence-backed requirements,
+actionable questions, and editable project briefs --- while keeping
+people in control.**
 
-**Live Application:** [Open BriefReady](https://o-n-lime.vercel.app/)
+[![Live
+App](https://img.shields.io/badge/Live%20App-Open%20BriefReady-5B6EE1?style=for-the-badge)](https://o-n-lime.vercel.app)
+[![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](https://react.dev/)
+[![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Tests](https://img.shields.io/badge/Tests-106%20passed-success)](#testing)
+[![License](https://img.shields.io/badge/License-Add%20project%20license-lightgrey)](#license)
 
-**Backend API:** [Render Backend](https://o-n.onrender.com)
+[**Try the live application**](https://o-n-lime.vercel.app) · [**Explore
+the source code**](https://github.com/pankajsoni1661-stack/O-n-) ·
+[**Report an
+issue**](https://github.com/pankajsoni1661-stack/O-n-/issues)
+:::
 
-**API Documentation:** [Explore API Docs](https://o-n.onrender.com/docs)
+------------------------------------------------------------------------
 
-![React and Vite](https://img.shields.io/badge/Frontend-React%20%2B%20Vite-blue)
-![FastAPI](https://img.shields.io/badge/Backend-FastAPI-green)
-![Python](https://img.shields.io/badge/Language-Python-yellow)
-![Google Gemini](https://img.shields.io/badge/AI-Google%20Gemini-blue)
-![Deployment](https://img.shields.io/badge/Deployment-Vercel%20%2B%20Render-black)
+## Contents
 
----
+-   [Why BriefReady?](#why-briefready)
+-   [How it works](#how-it-works)
+-   [Key capabilities](#key-capabilities)
+-   [What makes it different](#what-makes-it-different)
+-   [System architecture](#system-architecture)
+-   [Technology stack](#technology-stack)
+-   [Project structure](#project-structure)
+-   [Run locally](#run-locally)
+-   [Environment configuration](#environment-configuration)
+-   [API overview](#api-overview)
+-   [Testing](#testing)
+-   [Responsible AI, privacy and
+    security](#responsible-ai-privacy-and-security)
+-   [Known limitations and deployment
+    notes](#known-limitations-and-deployment-notes)
+-   [Team](#team)
+-   [Acknowledgements](#acknowledgements)
 
-## 1. Overview
+------------------------------------------------------------------------
 
-Client requirements are often incomplete, vague or scattered across informal conversations. Missing information and contradictory instructions can lead to misunderstandings during project development.
+## Why BriefReady?
 
-**BriefReady helps convert these requests into clear, actionable project briefs.**
+A client says:
 
-The platform focuses on:
+> "We need a landing page for our new product launch built quickly. It
+> needs a contact form and an email signup box."
 
-- Identifying confirmed and unclear requirements.
-- Detecting missing information and ambiguities.
-- Finding contradictions and potential project risks.
-- Generating relevant client clarification questions.
-- Organizing deliverables and acceptance criteria.
-- Producing an editable, structured project brief.
+The direction is clear, but important decisions are still open:
 
-**Core principle:** AI should clarify client requirements, not silently invent them.
+-   What is the exact delivery date?
+-   Where should contact-form submissions go?
+-   Which email-signup service should be used?
+-   What does "built quickly" mean?
 
-## 2. Try the Live Application
+Starting development without clarifying these details can create scope
+misunderstandings, unexpected work, delays, and avoidable revisions.
 
-The application is deployed and accessible through the following links:
+**BriefReady helps close the gap between what a client says and what a
+developer needs to know before committing to a project.**
 
-| Component | Platform | Link |
-|---|---|---|
-| Frontend | Vercel | [Open Application](https://o-n-lime.vercel.app/) |
-| Backend | Render | [Backend API](https://o-n.onrender.com) |
-| API Documentation | Render | [Swagger UI](https://o-n.onrender.com/docs) |
+It is designed for freelancers, independent developers, student teams,
+small agencies, and early-stage product teams.
 
-### How to Evaluate BriefReady
+## How it works
 
-No local installation or API key configuration is required to try the deployed application.
-
-1. Open the [BriefReady application](https://o-n-lime.vercel.app/).
-2. Enter a client project request in the input section, or try one of the available example requests.
-3. Submit the request for analysis.
-4. Review the generated analysis, including confirmed requirements, unclear information, missing details and potential risks.
-5. Explore the clarification questions generated for the client.
-6. Review and edit the generated project brief.
-
-**Suggested test input:**
-
-> Build an online bookstore where users can browse books, create accounts, purchase books and track their orders. The website should support online payments and an admin dashboard for managing inventory. It should be mobile-friendly and launch as soon as possible.
-
-Try modifying the request with incomplete information or contradictory instructions to explore how BriefReady identifies ambiguity and potential risks.
-
-**Note:** Render's free-tier services may take some time to wake up after a period of inactivity. If the first request takes longer than expected, allow the backend to start and retry.
-
----
-
-## 3. System Architecture
-
-BriefReady consists of three main layers:
-
-- **Frontend:** React application for submitting requests and reviewing generated briefs.
-- **Backend:** FastAPI service for request validation, API handling and orchestration.
-- **AI Engine:** Python-based processing pipeline combining Gemini extraction with deterministic analysis.
-
-### Architecture Flow
-
-```mermaid
+``` mermaid
 flowchart TD
-    A["User"] --> B["React + Vite Frontend"]
-    B -->|"POST /api/v1/briefs/analyze"| C["FastAPI Backend"]
-    C --> D["BriefReady AI Engine"]
-    D <--> E["Google Gemini API"]
-    D --> F["Evidence Verification"]
-    F --> G["Deterministic Analysis"]
-    G --> H["Risk & Contradiction Analysis"]
-    H --> I["Brief Generation"]
-    I --> J["Structured JSON Response"]
-    J --> B
+    A["Client message"] --> B["React request workspace"]
+    B --> C["FastAPI backend"]
+    C --> D["LLM provider<br/>Groq / Gemini"]
+    D --> E["Structured extraction"]
+    E --> F["Python schema + evidence checks"]
+    F --> G["Ambiguity, missing-detail<br/>and risk analysis"]
+    G --> H["Editable project brief"]
+    G --> I["Prioritised client questions"]
+    G --> J["Deliverables checklist"]
+    H --> K["Human review"]
+    I --> K
+    J --> K
+    K --> L["Save project and version history"]
+    K --> M["Review client replies"]
+    M --> N["Accept / Edit / Reject proposal"]
 ```
 
-### Deployment Architecture
+1.  **Submit** --- paste a client request or upload a supported `.txt`
+    or `.md` file.
+2.  **Analyse** --- the configured language model extracts requirements
+    into a structured response.
+3.  **Verify** --- Python validates the response and checks evidence
+    against the original request.
+4.  **Review** --- inspect confirmed, unclear, unverified, missing,
+    conflicting, and risk-related findings.
+5.  **Clarify** --- edit and prioritise questions before sending them to
+    the client.
+6.  **Prepare** --- edit, copy, and download the generated project
+    brief.
+7.  **Track** --- manage the deliverables checklist and save the
+    project.
+8.  **Update responsibly** --- interpret client replies as proposals;
+    explicitly accept, edit, or reject changes.
 
-```mermaid
-flowchart LR
-    A["User / Browser"] --> B["Vercel"]
-    B -->|"API Requests"| C["Render"]
-    C --> D["AI Engine"]
-    D <--> E["Google Gemini API"]
-    C -->|"Analysis Response"| B
-    B --> A
-```
+## Key capabilities
 
----
+  -----------------------------------------------------------------------
+  Capability                          What it does
+  ----------------------------------- -----------------------------------
+  Requirement extraction              Structures project objectives,
+                                      features, deliverables,
+                                      constraints, deadlines, and
+                                      responsibilities found in the
+                                      request.
 
-## 4. AI Processing Pipeline
+  Three-way requirement review        Separates confirmed, unclear, and
+                                      missing information.
 
-The AI engine combines LLM-based extraction with deterministic Python processing.
+  Evidence matching                   Checks whether supporting quotes
+                                      can be located in the original
+                                      request and records source
+                                      positions.
 
-| Stage | Responsibility |
-|---|---|
-| Requirement Extraction | Extract structured information from client requests using Gemini. |
-| Evidence Verification | Check extracted evidence against the original request. |
-| Deterministic Analysis | Detect vague wording and missing clarification questions. |
-| Risk Analysis | Identify contradictions, merge related questions and prioritize findings. |
-| Brief Generation | Generate the structured brief using verified information. |
+  Ambiguity detection                 Flags vague expressions such as
+                                      "modern", "simple",
+                                      "user-friendly", and "ASAP".
 
-### Evidence Verification
+  Missing-information analysis        Highlights decisions that should be
+                                      clarified before development.
 
-A key part of BriefReady is its evidence-validation mechanism.
+  Conflict and risk analysis          Identifies competing instructions
+                                      and potential project risks for
+                                      human review.
 
-The engine supports:
+  Clarification questions             Generates prioritised questions and
+                                      lets users edit or remove them.
 
-- Exact and normalized evidence matching.
-- Detection of unsupported evidence.
-- Evidence position tracking.
-- Separation of unverified requirements from confirmed requirements.
+  Editable brief                      Organises findings into a
+                                      structured brief with unresolved
+                                      items marked for confirmation.
 
-Unsupported requirements are not silently treated as confirmed facts.
+  Deliverables checklist              Tracks confirmed deliverables and
+                                      checklist progress.
 
-**Important:** Evidence verification checks whether quoted text exists in the original request. It does not guarantee that the interpretation of that text is correct. Human review remains important.
+  Export                              Copies the brief or downloads it as
+                                      a text file.
 
-### Deterministic Analysis
+  Accounts and saved projects         Supports registration, login,
+                                      project ownership, and reopening
+                                      saved work.
 
-Python-based processing additionally handles:
+  Brief version history               Stores snapshots when a brief is
+                                      updated.
 
-- Vague wording detection.
-- Missing clarification questions.
-- Question deduplication.
-- Reference and identifier integrity.
-- Acceptance-criteria coverage warnings.
-- Contradiction and risk prioritization.
+  Client reply workflow               Stores replies and proposed changes
+                                      separately from the active brief.
 
----
+  Human decision controls             Allows a reviewer to accept, edit,
+                                      or reject a proposed change.
 
-## 5. Implemented Features
+  Evidence assessment                 Provides advisory labels: directly
+                                      stated, reasonably inferred,
+                                      unsupported assumption, and needs
+                                      clarification.
+  -----------------------------------------------------------------------
 
-| Component | Functionality |
-|---|---|
-| Request Input | Submit project requests through the frontend. |
-| File Input | Upload supported `.txt` and `.md` files. |
-| AI Integration | Gemini-based requirement extraction. |
-| Validation | Schema and evidence verification. |
-| Requirement Analysis | Identify vague and incomplete requirements. |
-| Risk Analysis | Identify contradictions and potential conflicts. |
-| Clarification Questions | Generate and prioritize missing-information questions. |
-| Brief Generation | Assemble structured briefs from verified content. |
-| Backend API | FastAPI analysis endpoint. |
-| Review Workspace | Review and edit generated project information. |
-| Example Requests | Explore the application using predefined examples. |
-| Testing | AI engine tests and evaluation suite. |
+### The four evidence-assessment labels
 
----
+  -----------------------------------------------------------------------
+  Label                               Meaning
+  ----------------------------------- -----------------------------------
+  **Directly stated**                 The request explicitly supports the
+                                      claim.
 
-## 6. Technology Stack
+  **Reasonably inferred**             The claim is a plausible
+                                      implication, but should not
+                                      silently become a confirmed
+                                      requirement.
 
-| Layer | Technology |
-|---|---|
-| Frontend | React, Vite |
-| Styling | Tailwind CSS |
-| Backend | Python, FastAPI |
-| AI Engine | Python |
-| AI Provider | Google Gemini API |
-| Validation | Pydantic |
-| API Server | Uvicorn |
-| Testing | Pytest |
-| Version Control | Git, GitHub |
-| Frontend Deployment | Vercel |
-| Backend Deployment | Render |
+  **Unsupported assumption**          The request does not provide
+                                      sufficient support for the claim.
 
----
+  **Needs clarification**             The wording or context leaves an
+                                      important decision unresolved.
+  -----------------------------------------------------------------------
 
-## 7. Project Structure
+> **Important:** Evidence matching proves that words can be found in the
+> source; it does not, by itself, prove that an interpretation is
+> correct. Evidence assessment is advisory. A human reviewer remains
+> responsible for approving the final scope.
 
-```text
+## What makes it different?
+
+BriefReady is not intended to be another general-purpose summariser. Its
+workflow is built around requirements clarification:
+
+-   **Traceability:** findings can be checked against the client's
+    original wording.
+-   **Separation of fact and uncertainty:** missing or inferred details
+    are not silently promoted to confirmed scope.
+-   **Actionable next steps:** the output includes questions, a
+    checklist, and a brief that can be reviewed.
+-   **Human approval:** client replies create proposed changes; the
+    application does not automatically apply them.
+-   **Continuity:** saved projects and brief versions help carry work
+    across sessions.
+
+## System architecture
+
+The application is organised into three main layers:
+
+  -----------------------------------------------------------------------
+  Layer                               Responsibility
+  ----------------------------------- -----------------------------------
+  React + Vite frontend               Request entry, review workspace,
+                                      editing, authentication, saved
+                                      projects, and client-reply
+                                      controls.
+
+  FastAPI backend                     HTTP API, input validation,
+                                      authentication, project
+                                      persistence, and workflow
+                                      orchestration.
+
+  Python AI engine                    LLM integration, structured
+                                      parsing, evidence verification,
+                                      deterministic enrichment, risk
+                                      analysis, and brief generation.
+  -----------------------------------------------------------------------
+
+### Analysis pipeline
+
+The LLM is used for language understanding and structured extraction.
+Python performs additional checks and deterministic processing,
+including schema validation, quote verification, duplicate/question
+handling, ambiguity enrichment, risk analysis, and brief generation.
+
+### Persistence
+
+The current project workflow uses SQLite. Project records are associated
+with an authenticated account. Brief snapshots, client replies, and
+change proposals are stored separately so that a proposal can be
+reviewed without overwriting the active brief.
+
+## Technology stack
+
+  -----------------------------------------------------------------------
+  Area                                Technology
+  ----------------------------------- -----------------------------------
+  Frontend                            React 19, Vite
+
+  Styling                             Tailwind CSS
+
+  Icons                               Lucide React
+
+  Backend API                         Python, FastAPI, Uvicorn
+
+  Data validation                     Pydantic
+
+  AI providers                        Groq API and Google Gemini API
+
+  Local persistence                   SQLite
+
+  Authentication                      Signed bearer tokens;
+                                      PBKDF2-HMAC-SHA256 password hashing
+
+  Testing                             Pytest
+
+  Version control                     Git and GitHub
+
+  Frontend hosting                    Vercel (live app link above)
+  -----------------------------------------------------------------------
+
+The AI provider is configurable. The current development setup was
+verified with Groq and `openai/gpt-oss-20b`; Gemini is also supported by
+the codebase. The mock provider is intended for controlled testing, not
+real client analysis.
+
+## Project structure
+
+``` text
 O-n-/
-│
-├── frontend/              # React frontend
-│
-├── backend/               # FastAPI application
-│   ├── app/
-│   │   ├── __init__.py
-│   │   └── main.py
-│   └── requirements.txt
-│
-├── ai_engine/             # AI processing engine
+├── ai_engine/
 │   ├── backend/
 │   │   ├── ai_engine.py
 │   │   ├── analyzer.py
 │   │   ├── brief_generator.py
 │   │   ├── config.py
-│   │   ├── errors.py
 │   │   ├── llm_client.py
 │   │   ├── prompts.py
 │   │   ├── risk_analyzer.py
 │   │   ├── schemas.py
 │   │   └── validator.py
-│   │
-│   ├── tests/
 │   ├── evaluation/
+│   ├── tests/
 │   └── requirements.txt
-│
+├── backend/
+│   ├── app/
+│   │   ├── main.py
+│   │   └── workflows.py
+│   ├── tests/
+│   └── requirements.txt
+├── frontend/
+│   ├── src/
+│   │   ├── engine.js
+│   │   ├── main.jsx
+│   │   └── style.css
+│   ├── vite.config.js
+│   └── package.json
 └── README.md
 ```
 
----
-
-## 8. API Reference
-
-### Analyze Project Request
-
-**Endpoint:** `POST /api/v1/briefs/analyze`
-
-**Request:**
-
-```json
-{
-  "project_request": "Build an online bookstore with user authentication, payments and order tracking."
-}
-```
-
-The FastAPI backend validates the request and passes it to the AI engine for processing.
-
-### Available Endpoints
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/` | Backend welcome response |
-| GET | `/health` | Health check |
-| POST | `/api/v1/briefs/analyze` | Analyze a project request |
-
-For interactive API testing, visit:
-
-`YOUR_RENDER_BACKEND_URL/docs`
-
----
-
-## 9. Running Locally (Optional)
-
-The live application can be evaluated without local setup. Developers who want to explore or modify the source code can run the project locally.
+## Run locally
 
 ### Prerequisites
 
-- Python 3.11 or compatible version.
-- Node.js and npm.
-- Google Gemini API key.
-- Git.
+-   Python 3.11 or later
+-   Node.js and npm
+-   A Groq API key or Google Gemini API key
+-   Git
 
-### Step 1: Clone the repository
+### 1. Clone the repository
 
-```bash
+``` bash
 git clone https://github.com/pankajsoni1661-stack/O-n-.git
 cd O-n-
 ```
 
-### Step 2: Configure the AI engine
+### 2. Create and activate a Python environment
 
-Create `ai_engine/.env`:
+**Windows PowerShell**
 
-```env
-LLM_PROVIDER=gemini
-GEMINI_API_KEY=your_api_key
-GEMINI_MODEL=your_model_name
+``` powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 ```
 
-Keep your API key private and never commit the `.env` file.
+**macOS / Linux**
 
-### Step 3: Install backend dependencies
-
-Create a virtual environment:
-
-```bash
-python -m venv backend/venv
+``` bash
+python3 -m venv .venv
+source .venv/bin/activate
 ```
 
-Activate it on Windows PowerShell:
+### 3. Install backend and AI-engine dependencies
 
-```powershell
-.\backend\venv\Scripts\Activate.ps1
-```
+From the repository root:
 
-Install dependencies:
-
-```bash
+``` bash
+python -m pip install --upgrade pip
 pip install -r backend/requirements.txt
 pip install -r ai_engine/requirements.txt
 ```
 
-### Step 4: Run the backend
+### 4. Configure the AI provider
 
-```powershell
-cd backend
-python -m uvicorn app.main:app --reload
+Create `ai_engine/.env`.
+
+For Groq:
+
+``` env
+LLM_PROVIDER=groq
+GROQ_API_KEY=your_groq_api_key
+GROQ_MODEL=openai/gpt-oss-20b
+LLM_TIMEOUT_SECONDS=60
+LLM_MAX_RETRIES=2
 ```
 
-Backend:
+Alternatively, for Gemini:
 
-`http://127.0.0.1:8000`
+``` env
+LLM_PROVIDER=gemini
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=your_supported_gemini_model
+LLM_TIMEOUT_SECONDS=60
+LLM_MAX_RETRIES=2
+```
 
-API documentation:
+Do not commit `.env` files or expose API keys in frontend code.
 
-`http://127.0.0.1:8000/docs`
+### 5. Start the backend
 
-### Step 5: Run the frontend
+Open a terminal at the repository root.
 
-Open another terminal:
+**Windows PowerShell**
 
-```bash
+``` powershell
+$env:PYTHONPATH = "backend;ai_engine"
+$env:BRIEFREADY_SECRET_KEY = "replace-with-a-random-secret-at-least-32-characters"
+cd backend
+python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8001
+```
+
+**macOS / Linux**
+
+``` bash
+export PYTHONPATH="backend:ai_engine"
+export BRIEFREADY_SECRET_KEY="replace-with-a-random-secret-at-least-32-characters"
+cd backend
+python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8001
+```
+
+The backend is available at `http://127.0.0.1:8001`.
+
+-   Health check: `http://127.0.0.1:8001/health`
+-   Interactive API docs: `http://127.0.0.1:8001/docs`
+
+The frontend's Vite development proxy forwards `/analyze` and `/api` to
+this backend port.
+
+### 6. Start the frontend
+
+Open a second terminal:
+
+``` bash
 cd frontend
 npm install
-```
-
-Create `frontend/.env`:
-
-```env
-VITE_API_BASE_URL=http://127.0.0.1:8000/api/v1/briefs
-```
-
-Start the development server:
-
-```bash
 npm run dev
 ```
 
-Open:
+Open the local URL printed by Vite (normally `http://localhost:5173`).
 
-`http://localhost:5173`
+### 7. Try the workflow
 
----
+1.  Register an account or sign in.
+2.  Open a saved example or enter a new client request.
+3.  Run the analysis and inspect the evidence and unresolved details.
+4.  Edit the client questions and project brief.
+5.  Save the project and reopen it from **My Projects**.
+6.  Submit a client reply and inspect the proposed change.
+7.  Accept, edit, or reject the proposal.
+8.  Revisit the brief and its version history.
 
-## 10. Testing and Evaluation
+## Environment configuration
 
-BriefReady includes a test suite and an evaluation framework designed to assess the reliability of its AI processing pipeline.
+  -----------------------------------------------------------------------
+  Variable                            Purpose
+  ----------------------------------- -----------------------------------
+  `LLM_PROVIDER`                      AI provider: `groq`, `gemini`, or
+                                      `mock`.
 
-The evaluation covers different types of client requests, including:
+  `GROQ_API_KEY`                      Secret key for Groq when
+                                      `LLM_PROVIDER=groq`.
 
-- Very vague requests.
-- Highly detailed requests.
-- Requests with missing deadlines.
-- Incomplete requirements.
-- Ambiguous instructions.
-- Contradictory information.
+  `GROQ_MODEL`                        Groq model identifier; development
+                                      was verified with
+                                      `openai/gpt-oss-20b`.
 
-Run the evaluation suite:
+  `GEMINI_API_KEY`                    Secret key for Gemini when
+                                      `LLM_PROVIDER=gemini`.
 
-```bash
-cd ai_engine
-python -m evaluation.run_eval --delay 6
+  `GEMINI_MODEL`                      Gemini model identifier.
+
+  `LLM_TIMEOUT_SECONDS`               Provider request timeout.
+
+  `LLM_MAX_RETRIES`                   Maximum retry count for retryable
+                                      provider failures.
+
+  `MIN_INPUT_CHARS`                   Minimum accepted request length
+                                      (default: 10).
+
+  `MAX_INPUT_CHARS`                   Maximum accepted request length
+                                      (default: 20,000).
+
+  `BRIEFREADY_SECRET_KEY`             Production signing secret; use a
+                                      random value of at least 32
+                                      characters.
+
+  `BRIEFREADY_DB_PATH`                Optional SQLite database path.
+
+  `CORS_ORIGINS`                      Comma-separated allowed frontend
+                                      origins.
+
+  `FRONTEND_ORIGIN`                   Optional additional frontend
+                                      origin.
+
+  `ENVIRONMENT`                       Set to `production` in production
+                                      deployments.
+  -----------------------------------------------------------------------
+
+Set secrets in your hosting provider's environment-variable dashboard.
+Never place secrets in a `VITE_` variable, because frontend variables
+are bundled for browser access.
+
+## API overview
+
+The API documentation is available at `/docs` while the backend is
+running.
+
+### Analysis
+
+  Method   Endpoint                   Purpose
+  -------- -------------------------- ------------------------------
+  `GET`    `/`                        Backend welcome response.
+  `GET`    `/health`                  Health check.
+  `POST`   `/analyze`                 Analyse a project request.
+  `POST`   `/api/v1/briefs/analyze`   Versioned analysis endpoint.
+
+Example request:
+
+``` json
+{
+  "project_request": "Build a landing page with a contact form and email signup."
+}
 ```
 
-The evaluation suite was successfully executed with **96 passing checks** in the development environment.
+### Authentication and project workflow
 
-The tests focus on requirement extraction, validation, evidence integrity, ambiguity handling and analysis reliability.
+  ------------------------------------------------------------------------------------------------------------------
+  Method                  Endpoint                                                           Purpose
+  ----------------------- ------------------------------------------------------------------ -----------------------
+  `POST`                  `/api/v1/auth/register`                                            Create an account.
 
----
+  `POST`                  `/api/v1/auth/login`                                               Sign in and receive a
+                                                                                             bearer token.
 
-## 11. Current Limitations
+  `GET`                   `/api/v1/auth/me`                                                  Get the authenticated
+                                                                                             account.
 
-- Project analysis is currently held in browser memory and is not persisted across refreshes or sessions.
-- User authentication and persistent project history are not implemented.
-- Evidence matching does not guarantee semantic correctness, so human review remains necessary.
-- AI-generated analysis depends on the availability and response of the configured Gemini API.
-- Backend availability on the free hosting tier may involve a startup delay after inactivity.
+  `POST`                  `/api/v1/projects`                                                 Save a project.
 
----
+  `GET`                   `/api/v1/projects`                                                 List the signed-in
+                                                                                             user's projects.
 
-## 12. Future Improvements
+  `GET`                   `/api/v1/projects/{project_id}`                                    Retrieve an owned
+                                                                                             project.
 
-Potential areas of further development include:
+  `PUT`                   `/api/v1/projects/{project_id}/brief`                              Save a brief update and
+                                                                                             version snapshot.
 
-- Persistent project storage and user authentication.
-- Project history and comparison between different brief versions.
-- Improved semantic verification of extracted requirements.
-- More advanced dependency and feasibility analysis.
-- Collaborative review between clients and development teams.
-- Exporting project briefs into PDF and other formats.
+  `GET`                   `/api/v1/projects/{project_id}/versions`                           Retrieve brief history.
 
----
+  `POST`                  `/api/v1/projects/{project_id}/replies`                            Interpret a client
+                                                                                             reply and create a
+                                                                                             pending proposal.
 
-## BriefReady
+  `GET`                   `/api/v1/projects/{project_id}/proposals`                          List proposals and
+                                                                                             decisions.
 
-**From unclear requirements to clear, structured and actionable project briefs.**
+  `POST`                  `/api/v1/projects/{project_id}/proposals/{proposal_id}/decision`   Accept, edit, or reject
+                                                                                             a proposal.
 
-Built with React, FastAPI, Python and Google Gemini.
+  `POST`                  `/api/v1/evidence/assess`                                          Assess claims against
+                                                                                             the original request.
+  ------------------------------------------------------------------------------------------------------------------
 
-Frontend deployed on Vercel | Backend deployed on Render.
+Project, version, proposal, and evidence workflow routes require
+authentication. Project access is scoped to the authenticated owner.
+
+## Testing
+
+Run the full Python test suite from the repository root.
+
+**Windows PowerShell**
+
+``` powershell
+$env:PYTHONPATH = "backend;ai_engine"
+python -m pytest
+```
+
+**macOS / Linux**
+
+``` bash
+PYTHONPATH="backend:ai_engine" python -m pytest
+```
+
+**Latest local verification recorded for this project:**
+
+``` text
+106 passed
+```
+
+The suite includes AI-engine validation, evidence handling, schema
+checks, analysis behaviour, question merging, and backend workflow
+tests.
+
+Build the frontend production bundle:
+
+``` bash
+cd frontend
+npm install
+npm run build
+```
+
+## Responsible AI, privacy and security
+
+BriefReady is an assistant for requirements review, not an autonomous
+project manager.
+
+-   The original client request should remain the reference source.
+-   Model output is validated before it is used by the application.
+-   Evidence quotes are checked against the submitted request.
+-   Missing, unclear, inferred, or unsupported details should remain
+    visible for review.
+-   Client replies create proposals; they do not silently overwrite the
+    active brief.
+-   A person must review the proposed change and explicitly accept,
+    edit, or reject it.
+-   Users should remove confidential or personal information that is not
+    needed before sending a request to an external AI provider.
+-   API keys and signing secrets belong in backend environment
+    variables, never in frontend bundles or source control.
+
+## Known limitations and deployment notes
+
+-   LLMs can miss requirements, misunderstand context, or generate an
+    incorrect interpretation. Evidence matching is not a guarantee of
+    semantic correctness.
+-   Missing-information and conflict detection are not exhaustive.
+    Important scope decisions still require discussion with the client.
+-   The current persistence implementation uses SQLite. A managed
+    database, backup plan, and migration strategy should be evaluated
+    before scaling to a multi-instance production deployment.
+-   Production deployment must use HTTPS, a strong
+    `BRIEFREADY_SECRET_KEY`, restrictive `CORS_ORIGINS`, secure secret
+    storage, monitoring, backups, and appropriate rate limits.
+-   Confirm that the deployed frontend points to the intended backend
+    and that both services use compatible environment settings.
+-   The live frontend link is provided at the top. Deployment status and
+    backend availability depend on the hosting configuration.
+
+## Team
+
+**Team O(n!) --- IIT Indore**
+
+  -----------------------------------------------------------------------
+  Member                              Contribution
+  ----------------------------------- -----------------------------------
+  **Pankaj Soni**                     Team lead; React request editor,
+                                      review interface, and user-facing
+                                      controls.
+
+  **Shorya Khandelwal**               FastAPI backend, API integration,
+                                      request/response validation, and
+                                      frontend-backend communication.
+
+  **Shivendram Dhangar**              AI/LLM integration, prompt design,
+                                      requirement extraction, evidence
+                                      matching, and output validation.
+  -----------------------------------------------------------------------
+
+The team collaboratively contributed to integration, testing,
+documentation, and product validation.
+
+## Acknowledgements
+
+BriefReady is grounded in requirements-engineering principles:
+elicitation, analysis, validation, and traceability. The project draws
+on established software engineering practice and the principle that
+client intent must be clarified before assumptions become commitments.
+
+## License
+
+No license has been specified in this repository documentation. Add a
+`LICENSE` file and update this section before presenting the project as
+open source.
+
+------------------------------------------------------------------------
+
+::: {align="center"}
+### BriefReady
+
+**Make the request clear before making the commitment.**
+
+[Live application](https://o-n-lime.vercel.app) · [GitHub
+repository](https://github.com/pankajsoni1661-stack/O-n-)
+:::
